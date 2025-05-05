@@ -21,14 +21,12 @@ func main() {
 	}
 
 	text := string(content)
-
-	text = HexToDec(text)
-	text = BinToDec(text)
+	text = FixPunctuation(text)
+	text = ProcessCommands(text)
 
 	err = os.WriteFile(outputFile, []byte(text), 0o666)
 	if err != nil {
 		fmt.Println("Error writing file:", err)
 		return
 	}
-
 }

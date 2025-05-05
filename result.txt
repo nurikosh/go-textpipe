@@ -1,9 +1,15 @@
 hgfhh hgvjh(cap, 2)
 one two (cap, 2)
-2
+21
+15
+upper(up)(low)
+upper(low)(up)
+upper(low(up))
 Simply add 66 and 2 and you will see the result is 68.
 It has been 2 years -> It has been 2 years
 This is so exciting (up, 2)
-j klfds ";" ''d'' 10$
-GH 
+j klfds ";" ''d ы'' 10$
+GH
 I have to pack 5 outfits. Packed 26 just to be sure
+I was thinking... You were right
+"As Elton John said: 'I am the most well-known homosexual in the world'"
