@@ -1,0 +1,70 @@
+I was sitting over there ,and then BAMM !!
+Hello ,       world !
+This is a test .Next sentence.
+
+What ?Why ?
+Use a colon : like this
+Semicolon ; test
+Correct, punctuation
+Multiple !! signs
+End with comma ,       aa
+F               (hex)
+I was thinking ... You were right
+Bella ?! What are you doing here       ?!
+Me     ! ?      !?
+You    !?
+
+';'
+
+I was like . . . you know? !!
+
+
+
+"I was thinking . . . You were right" 
+
+I am exactly how they describe me: ' awesome '
+As Elton John said: ' I am the most well-known homosexual in the world '
+I am exactly how they describe me: " awesome "
+As Elton John said: " I am the most well-known homosexual in the world "
+
+
+!(bim)
+
+	// reSpaceAlot := regexp.MustCompile(`[ ]{2, }`)
+	// text = reSpaceAlot.ReplaceAllString(text, "")
+	// return text
+
+
+    	// reSpaceAlot := regexp.MustCompile(`[ ]{2,}`)
+	// text = reSpaceAlot.ReplaceAllString(text, " ")
+
+	// reSpaceBefore := regexp.MustCompile(`\s+([.,!?;:])`)
+	// text = reSpaceBefore.ReplaceAllString(text, "$1")
+
+	// reNoSpaceAfter := regexp.MustCompile(`([.,!?;:])([^\s.,!?;:'"\n])`)
+	// text = reNoSpaceAfter.ReplaceAllString(text, "$1 $2")
+
+	// reGroupPunct := regexp.MustCompile(`([.!?]){2,}`)
+	// text = reGroupPunct.ReplaceAllStringFunc(text, func(match string) string {
+	// 	return strings.ReplaceAll(match, " ", "")
+	// })
+
+	// reSingleQuotes := regexp.MustCompile(`'[^']*'`)
+	// text = reSingleQuotes.ReplaceAllStringFunc(text, func(quoted string) string {
+	// 	content := strings.TrimSpace(quoted[1 : len(quoted)-1])
+	// 	return "'" + content + "'"
+	// })
+
+	// reDoubleQuotes := regexp.MustCompile(`"[^"]*"`)
+	// text = reDoubleQuotes.ReplaceAllStringFunc(text, func(quoted string) string {
+	// 	content := strings.TrimSpace(quoted[1 : len(quoted)-1])
+	// 	return `"` + content + `"`
+	// })
+
+	// reQuoteBeforePunct := regexp.MustCompile(`' ([.,!?;:])`)
+	// text = reQuoteBeforePunct.ReplaceAllString(text, "'$1")
+
+	// reDoubleQuoteBeforePunct := regexp.MustCompile(`" ([.,!?;:])`)
+	// text = reDoubleQuoteBeforePunct.ReplaceAllString(text, "\"$1")
+
+	// return text
