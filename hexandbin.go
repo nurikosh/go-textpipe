@@ -1,22 +1,23 @@
 package main
 
 import (
-	"fmt"
-	"strconv"
+	"math/big"
 )
 
 func HexToDec(word string) (string, bool) {
-	val, err := strconv.ParseInt(word, 16, 64)
-	if err != nil {
+	n := new(big.Int)
+	_, ok := n.SetString(word, 16)
+	if !ok {
 		return word, false
 	}
-	return fmt.Sprintf("%d", val), true
+	return n.String(), true
 }
 
 func BinToDec(word string) (string, bool) {
-	val, err := strconv.ParseInt(word, 2, 64)
-	if err != nil {
+	n := new(big.Int)
+	_, ok := n.SetString(word, 2)
+	if !ok {
 		return word, false
 	}
-	return fmt.Sprintf("%d", val), true
+	return n.String(), true
 }

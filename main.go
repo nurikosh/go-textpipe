@@ -21,9 +21,7 @@ func main() {
 	}
 
 	text := string(content)
-	text = FixPunctuation(text)
-	text = ProcessCommands(text)
-
+	text = RunPipeline(text)
 	err = os.WriteFile(outputFile, []byte(text), 0o666)
 	if err != nil {
 		fmt.Println("Error writing file:", err)
