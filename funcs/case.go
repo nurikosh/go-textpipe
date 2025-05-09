@@ -4,6 +4,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"unicode"
 )
 
 func Case(str string) string {
@@ -25,7 +26,7 @@ func Case(str string) string {
 			case "low", "LOW":
 				result = strings.ToLower(w)
 			case "cap", "CAP":
-				result = cap(w)
+				result = capitalize(w)
 			default:
 				return match
 			}
@@ -41,56 +42,58 @@ func Case(str string) string {
 }
 
 func MultipleCase(str string) string {
-	re := regexp.MustCompile(`(?i)(.*?)\s*\((low|up|cap),\s*(\d+)\)`)
+	// 1-я группа — весь текст до скобок (минимальный жадный захват),
+	// 2-я — команда, 3-я — число
+	re := regexp.MustCompile(`(?i)(.*?)\s*\(\s*(up|low|cap)\s*,\s*(\d+)\s*\)`)
 
 	for {
-		replaced := false
-
+		changed := false
 		str = re.ReplaceAllStringFunc(str, func(match string) string {
 			parts := re.FindStringSubmatch(match)
-			if len(parts) < 4 {
-				return match
-			}
-
-			text := parts[1]
-			command := strings.ToLower(parts[2])
-			numStr := parts[3]
-
-			num, err := strconv.Atoi(numStr)
+			prefix := parts[1]
+			cmd := strings.ToLower(parts[2])
+			num, err := strconv.Atoi(parts[3])
 			if err != nil {
 				return match
 			}
 
-			words := strings.Fields(text)
+			words := strings.Fields(prefix)
+			// Вместо return match при num > len(words) делаем clamp:
 			if num > len(words) {
-				return match // not enough words to modify
+				num = len(words)
 			}
 
+			// Форматируем последние num слов
 			start := len(words) - num
 			for i := start; i < len(words); i++ {
-				switch command {
+				switch cmd {
 				case "up":
 					words[i] = strings.ToUpper(words[i])
 				case "low":
 					words[i] = strings.ToLower(words[i])
 				case "cap":
-					words[i] = cap(words[i])
+					words[i] = capitalize(words[i])
 				}
 			}
 
-			replaced = true
+			changed = true
 			return strings.Join(words, " ")
 		})
-
-		if !replaced {
+		if !changed {
 			break
 		}
 	}
-
 	return str
 }
 
-func cap(str string) string {
-	res := strings.ToUpper(string(str[0])) + string(str[1:])
-	return res
+func capitalize(s string) string {
+	if s == "" {
+		return s
+	}
+	rs := []rune(s)
+	rs[0] = unicode.ToUpper(rs[0])
+	for i := 1; i < len(rs); i++ {
+		rs[i] = unicode.ToLower(rs[i])
+	}
+	return string(rs)
 }
