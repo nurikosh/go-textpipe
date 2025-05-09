@@ -3,6 +3,8 @@ package main
 import (
 	"fmt"
 	"os"
+
+	helper "go-reloaded/funcs"
 )
 
 func main() {
@@ -21,7 +23,7 @@ func main() {
 	}
 
 	text := string(content)
-	text = RunPipeline(text)
+	text = helper.RunPipeline(text)
 	err = os.WriteFile(outputFile, []byte(text), 0o666)
 	if err != nil {
 		fmt.Println("Error writing file:", err)

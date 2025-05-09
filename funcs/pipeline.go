@@ -1,4 +1,4 @@
-package main
+package helper
 
 func RunPipeline(text string) string {
 	for {
@@ -6,8 +6,9 @@ func RunPipeline(text string) string {
 		text = ProcessCommands(text)
 		text = FixArticleA(text)
 		text = FixArticleAn(text)
+		text = Case(text)
+		text = MultipleCase(text)
 		text = FixPunctuation(text)
-		text = FixCase(text)
 		if text == prev {
 			break
 		}
