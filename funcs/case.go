@@ -8,63 +8,49 @@ import (
 )
 
 func Case(str string) string {
-	re := regexp.MustCompile(`(.+)\s*\((?i)(up|low|cap)\)`)
+	re := regexp.MustCompile(`(?i)(\b[^\s()]+\b)\s*\(\s*(up|low|cap)\s*\)`)
 
-	for {
-		repl := false
+	return re.ReplaceAllStringFunc(str, func(m string) string {
+		parts := re.FindStringSubmatch(m)
+		word := parts[1]
+		cmd := strings.ToLower(parts[2])
 
-		str = re.ReplaceAllStringFunc(str, func(match string) string {
-			part := re.FindStringSubmatch(match)
-			w := part[1]
-			command := part[2]
-
-			var result string
-
-			switch command {
-			case "up", "UP":
-				result = strings.ToUpper(w)
-			case "low", "LOW":
-				result = strings.ToLower(w)
-			case "cap", "CAP":
-				result = capitalize(w)
-			default:
-				return match
-			}
-
-			repl = true
-			return result
-		})
-		if !repl {
-			break
+		switch cmd {
+		case "up":
+			return strings.ToUpper(word)
+		case "low":
+			return strings.ToLower(word)
+		case "cap":
+			return capitalize(word)
 		}
-	}
-	return str
+		return word
+	})
 }
 
-func MultipleCase(str string) string {
-	// 1-я группа — весь текст до скобок (минимальный жадный захват),
-	// 2-я — команда, 3-я — число
+func MultipleCase(text string) string {
+	// 1) (.*?) — всё до скобок (минимальный жадный захват)
+	// 2) (up|low|cap) — команда
+	// 3) (\d+) — число
 	re := regexp.MustCompile(`(?i)(.*?)\s*\(\s*(up|low|cap)\s*,\s*(\d+)\s*\)`)
 
 	for {
 		changed := false
-		str = re.ReplaceAllStringFunc(str, func(match string) string {
+		text = re.ReplaceAllStringFunc(text, func(match string) string {
 			parts := re.FindStringSubmatch(match)
 			prefix := parts[1]
 			cmd := strings.ToLower(parts[2])
-			num, err := strconv.Atoi(parts[3])
-			if err != nil {
-				return match
-			}
+			numStr := parts[3]
 
+			// разбиваем на токены по пробелам
 			words := strings.Fields(prefix)
-			// Вместо return match при num > len(words) делаем clamp:
-			if num > len(words) {
-				num = len(words)
+			// пытаемся распарсить N
+			n, err := strconv.Atoi(numStr)
+			// если ошибка или N больше слов — обрезаем до len(words)
+			if err != nil || n > len(words) {
+				n = len(words)
 			}
-
-			// Форматируем последние num слов
-			start := len(words) - num
+			// форматируем последние n слов
+			start := len(words) - n
 			for i := start; i < len(words); i++ {
 				switch cmd {
 				case "up":
@@ -77,13 +63,14 @@ func MultipleCase(str string) string {
 			}
 
 			changed = true
+			// возвращаем уже без команды
 			return strings.Join(words, " ")
 		})
 		if !changed {
 			break
 		}
 	}
-	return str
+	return text
 }
 
 func capitalize(s string) string {

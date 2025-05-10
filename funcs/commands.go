@@ -4,38 +4,39 @@ import (
 	"regexp"
 )
 
-var commandRe = regexp.MustCompile(`(\S+?)\s*(\((hex|bin)\))`)
+func ProcessCommands(str string) string {
+	re := regexp.MustCompile(`(\S+?)\s*\((?i)(hex|bin)\)`)
 
-func ProcessCommands(text string) string {
 	for {
-		changed := false
-		text = commandRe.ReplaceAllStringFunc(text, func(match string) string {
-			parts := commandRe.FindStringSubmatch(match)
-			word := parts[1]
-			cmd := parts[3]
+		repl := false
+
+		str = re.ReplaceAllStringFunc(str, func(match string) string {
+			part := re.FindStringSubmatch(match)
+			w := part[1]
+			command := part[2]
 
 			var result string
-			var ok bool
+			var enable bool
 
-			switch cmd {
-			case "hex":
-				result, ok = HexToDec(word)
-			case "bin":
-				result, ok = BinToDec(word)
+			switch command {
+			case "bin", "BIN":
+				result, enable = BinToDec(w)
+			case "hex", "HEX":
+				result, enable = HexToDec(w)
 			default:
 				return match
 			}
 
-			if !ok {
-				return word
+			if !enable {
+				return w
 			}
-			changed = true
+			repl = true
 			return result
 		})
 
-		if !changed {
+		if !repl {
 			break
 		}
 	}
-	return text
+	return str
 }

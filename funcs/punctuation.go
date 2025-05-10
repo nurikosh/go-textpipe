@@ -6,13 +6,13 @@ import (
 )
 
 func FixPunctuation(text string) string {
-	reSpaceAlot := regexp.MustCompile(`[ ]{2,}`)
-	text = reSpaceAlot.ReplaceAllString(text, "")
+	reSpaceAlot := regexp.MustCompile(`[ ]+`)
+	text = reSpaceAlot.ReplaceAllString(text, " ")
 
 	reSpaceBefore := regexp.MustCompile(`[ ]+([.,:;?!])`)
 	text = reSpaceBefore.ReplaceAllString(text, "$1")
 
-	reNoSpaceAfter := regexp.MustCompile(`([,.:;!?])([^\s,.;:!?'"])`)
+	reNoSpaceAfter := regexp.MustCompile(`([,:;!?])([^\s,.;:!?'"])`)
 	text = reNoSpaceAfter.ReplaceAllString(text, "$1 $2")
 
 	reSingleQuote := regexp.MustCompile(`'[^']*'`)
@@ -28,5 +28,5 @@ func FixPunctuation(text string) string {
 		return `"` + content + `"`
 	})
 
-	return text
+	return strings.TrimSpace(text)
 }
