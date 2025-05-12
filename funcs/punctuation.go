@@ -5,28 +5,42 @@ import (
 	"strings"
 )
 
-func FixPunctuation(text string) string {
-	reSpaceAlot := regexp.MustCompile(`[ ]+`)
-	text = reSpaceAlot.ReplaceAllString(text, " ")
-
-	reSpaceBefore := regexp.MustCompile(`[ ]+([.,:;?!])`)
-	text = reSpaceBefore.ReplaceAllString(text, "$1")
-
-	reNoSpaceAfter := regexp.MustCompile(`([,:;!?])([^\s,.;:!?'"])`)
-	text = reNoSpaceAfter.ReplaceAllString(text, "$1 $2")
-
-	reSingleQuote := regexp.MustCompile(`'[^']*'`)
-
-	text = reSingleQuote.ReplaceAllStringFunc(text, func(match string) string {
-		content := strings.TrimSpace(match[1 : len(match)-1])
-		return "'" + content + "'"
-	})
-
-	reDoubleQuotes := regexp.MustCompile(`"[^"]*"`)
-	text = reDoubleQuotes.ReplaceAllStringFunc(text, func(quoted string) string {
-		content := strings.TrimSpace(quoted[1 : len(quoted)-1])
-		return `"` + content + `"`
-	})
-
+func AllGrammar(text string) string {
+	text = Punctuations(text)
+	text = Quotes(text)
+	text = Spaces(text)
 	return strings.TrimSpace(text)
+
+}
+func Spaces(text string) string {
+	reSpace := regexp.MustCompile(`[ ]{2,}`)
+	text = reSpace.ReplaceAllString(text, " ")
+	return text
+}
+
+func Punctuations(text string) string {
+	reSpaceBeforePunc := regexp.MustCompile(`[ ]*([.,!?:])`)
+	text = reSpaceBeforePunc.ReplaceAllString(text, "$1")
+	reSpaceAfterPunc := regexp.MustCompile(`([.,!?:])([^.,!?:])`)
+	text = reSpaceAfterPunc.ReplaceAllString(text, "$1 $2")
+	return text
+}
+
+func Quotes(text string) string {
+	reDoubleQuotes := regexp.MustCompile(`"([^"]*?)"`)
+	text = reDoubleQuotes.ReplaceAllStringFunc(text, func(match string) string {
+		inner := strings.TrimSpace(match[1 : len(match)-1])
+		return ` "` + inner + `"`
+	})
+
+	reSingleQuotes := regexp.MustCompile(`'([^']*?)'`)
+	text = reSingleQuotes.ReplaceAllStringFunc(text, func(match string) string {
+		inner := strings.TrimSpace(match[1 : len(match)-1])
+		return ` '` + inner + `'`
+	})
+
+	reSpaceBeforeQuote := regexp.MustCompile(`([ ])("[^"]*")`)
+	text = reSpaceBeforeQuote.ReplaceAllString(text, "$2")
+
+	return text
 }
