@@ -5,33 +5,65 @@ import (
 )
 
 func ProcessCommands(str string) string {
-	re := regexp.MustCompile(`(\S+?)\s*\((?i)(hex|bin)\)`)
+	re := regexp.MustCompile(`(\S+?)((?:[ ]*\((hex|bin)\))+)`)
 
 	for {
 		repl := false
-
 		str = re.ReplaceAllStringFunc(str, func(match string) string {
-			part := re.FindStringSubmatch(match)
-			w := part[1]
-			command := part[2]
-
-			var result string
-			var enable bool
-
-			switch command {
-			case "bin", "BIN":
-				result, enable = BinToDec(w)
-			case "hex", "HEX":
-				result, enable = HexToDec(w)
-			default:
+			parts := re.FindStringSubmatch(match)
+			if len(parts) < 3 {
 				return match
 			}
 
-			if !enable {
-				return w
+			w := parts[1]
+			commandSequence := parts[2]
+
+			commandRe := regexp.MustCompile(`\((hex|bin)\)`)
+			commands := commandRe.FindAllStringSubmatch(commandSequence, -1)
+
+			startQuote := ""
+			endQuote := ""
+			if len(w) > 0 {
+				firstChar := string(w[0])
+				if firstChar == "\"" || firstChar == "'" {
+					startQuote = firstChar
+					w = w[1:]
+				}
 			}
+
+			if len(w) > 0 {
+				lastChar := string(w[len(w)-1])
+				if lastChar == "\"" || lastChar == "'" {
+					endQuote = lastChar
+					w = w[:len(w)-1]
+				}
+			}
+
+			result := w
+			enable := true
+
+			for _, cmd := range commands {
+				switch cmd[1] {
+				case "bin":
+					result, enable = BinToDec(result)
+				case "hex":
+					result, enable = HexToDec(result)
+				}
+				if !enable {
+					break
+				}
+			}
+
 			repl = true
-			return result
+
+			finalResult := result
+			if startQuote != "" {
+				finalResult = startQuote + finalResult
+			}
+			if endQuote != "" {
+				finalResult += endQuote
+			}
+			return finalResult
 		})
 
 		if !repl {

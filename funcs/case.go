@@ -28,9 +28,6 @@ func Case(str string) string {
 }
 
 func MultipleCase(text string) string {
-	// 1) (.*?) — всё до скобок (минимальный жадный захват)
-	// 2) (up|low|cap) — команда
-	// 3) (\d+) — число
 	re := regexp.MustCompile(`(?i)(.*?)\s*\(\s*(up|low|cap)\s*,\s*(\d+)\s*\)`)
 
 	for {
@@ -41,15 +38,14 @@ func MultipleCase(text string) string {
 			cmd := strings.ToLower(parts[2])
 			numStr := parts[3]
 
-			// разбиваем на токены по пробелам
 			words := strings.Fields(prefix)
-			// пытаемся распарсить N
 			n, err := strconv.Atoi(numStr)
-			// если ошибка или N больше слов — обрезаем до len(words)
 			if err != nil || n > len(words) {
 				n = len(words)
 			}
-			// форматируем последние n слов
+			if n < 0 {
+				return text
+			}
 			start := len(words) - n
 			for i := start; i < len(words); i++ {
 				switch cmd {
@@ -63,7 +59,6 @@ func MultipleCase(text string) string {
 			}
 
 			changed = true
-			// возвращаем уже без команды
 			return strings.Join(words, " ")
 		})
 		if !changed {
