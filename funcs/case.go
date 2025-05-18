@@ -4,70 +4,85 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
-	"unicode"
 )
 
+func AllCase(str string) string {
+	str = Case(str)
+	str = MultipleCase(str)
+	return str
+}
+
 func Case(str string) string {
-	re := regexp.MustCompile(`(?i)(\b[^\s()]+\b)\s*\(\s*(up|low|cap)\s*\)`)
+	re := regexp.MustCompile(`(\S+)\s*\((?i)[ ]*(up|low|cap)\s?\)`)
 
-	return re.ReplaceAllStringFunc(str, func(m string) string {
-		parts := re.FindStringSubmatch(m)
-		word := parts[1]
-		cmd := strings.ToLower(parts[2])
+	for {
+		repl := false
 
-		switch cmd {
-		case "up":
-			return strings.ToUpper(word)
-		case "low":
-			return strings.ToLower(word)
-		case "cap":
-			return capitalize(word)
+		str = re.ReplaceAllStringFunc(str, func(match string) string {
+			part := re.FindStringSubmatch(match)
+			w := part[1]
+			command := part[2]
+
+			var result string
+
+			switch command {
+			case "up":
+				result = toUp(w)
+			case "low":
+				result = toLow(w)
+			case "cap":
+				result = cap(w)
+			default:
+				return match
+			}
+
+			repl = true
+			return result
+		})
+		if !repl {
+			break
 		}
-		return word
-	})
+	}
+	return str
 }
 
 func MultipleCase(text string) string {
-	re := regexp.MustCompile(`(?i)(.*?)\s*\(\s*(up|low|cap)\s*,\s*(\d+)\s*\)(\s*)`)
+	re := regexp.MustCompile(`(?i)(.*?)\(\s*(up|low|cap)\s*,\s*(\d+)\s*\)`)
 
 	for {
 		changed := false
 		text = re.ReplaceAllStringFunc(text, func(match string) string {
 			parts := re.FindStringSubmatch(match)
-			if len(parts) < 5 {
-				return match
-			}
-
 			prefix := parts[1]
 			cmd := strings.ToLower(parts[2])
 			numStr := parts[3]
-			trailingSpaces := parts[4]
 
 			words := strings.Fields(prefix)
 			n, err := strconv.Atoi(numStr)
+
 			if err != nil || n > len(words) {
 				n = len(words)
-			}
-			if n < 0 {
-				return match
 			}
 
 			start := len(words) - n
 			for i := start; i < len(words); i++ {
 				switch cmd {
 				case "up":
-					words[i] = strings.ToUpper(words[i])
+					words[i] = toUp(words[i])
 				case "low":
-					words[i] = strings.ToLower(words[i])
+					words[i] = toLow(words[i])
 				case "cap":
-					words[i] = capitalize(words[i])
+					words[i] = cap(words[i])
 				}
 			}
 
 			changed = true
-			return strings.Join(words, " ") + trailingSpaces
-		})
 
+			if prefix[0] == ' ' {
+				words[0] = " " + words[0]
+			}
+			return strings.Join(words, " ")
+		})
 		if !changed {
 			break
 		}
@@ -75,14 +90,32 @@ func MultipleCase(text string) string {
 	return text
 }
 
-func capitalize(s string) string {
-	if s == "" {
-		return s
+func cap(str string) string {
+	res := ""
+	if string(str[0]) == "'" {
+		res = "'" + strings.ToUpper(string(str[1])) + strings.ToLower(string(str[2:]))
+		return res
+	} else if string(str[0]) == `"` {
+		res = `"` + strings.ToUpper(string(str[1])) + strings.ToLower(string(str[2:]))
+		return res
+	}	
+	if string(str[0]) == "(" {
+		res = "(" + strings.ToUpper(string(str[1])) + strings.ToLower(string(str[2:]))
+		return res
+	} else if string(str[0]) == ")" {
+		res = `)` + strings.ToUpper(string(str[1])) + strings.ToLower(string(str[2:]))
+		return res
 	}
-	rs := []rune(s)
-	rs[0] = unicode.ToUpper(rs[0])
-	for i := 1; i < len(rs); i++ {
-		rs[i] = unicode.ToLower(rs[i])
-	}
-	return string(rs)
+	res = strings.ToUpper(string(str[0])) + strings.ToLower(string(str[1:]))
+	return res
+}
+
+func toUp(str string) string {
+	res := strings.ToUpper(str)
+	return res
+}
+
+func toLow(str string) string {
+	res := strings.ToLower(str)
+	return res
 }
