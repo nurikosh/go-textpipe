@@ -19,9 +19,9 @@ func Spaces(text string) string {
 }
 
 func Punctuations(text string) string {
-	reSpaceBeforePunc := regexp.MustCompile(`[ ]*([.,!?:])`)
+	reSpaceBeforePunc := regexp.MustCompile(`[ ]*([.,!?;:])`)
 	text = reSpaceBeforePunc.ReplaceAllString(text, "$1")
-	reSpaceAfterPunc := regexp.MustCompile(`([.,!?:])([^.,!?:])`)
+	reSpaceAfterPunc := regexp.MustCompile(`([.,!?:])([^.,!?;:])`)
 	text = reSpaceAfterPunc.ReplaceAllString(text, "$1 $2")
 	return text
 }
@@ -42,5 +42,7 @@ func Quotes(text string) string {
 	reSpaceBeforeQuote := regexp.MustCompile(`([ ])("[^"]*")`)
 	text = reSpaceBeforeQuote.ReplaceAllString(text, "$2")
 
+	reSpaceBeforeQuoteSingle := regexp.MustCompile(`([ ])('[^']*')`)
+	text = reSpaceBeforeQuoteSingle.ReplaceAllString(text, "$2")
 	return text
 }

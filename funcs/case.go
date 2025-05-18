@@ -28,15 +28,20 @@ func Case(str string) string {
 }
 
 func MultipleCase(text string) string {
-	re := regexp.MustCompile(`(?i)(.*?)\s*\(\s*(up|low|cap)\s*,\s*(\d+)\s*\)`)
+	re := regexp.MustCompile(`(?i)(.*?)\s*\(\s*(up|low|cap)\s*,\s*(\d+)\s*\)(\s*)`)
 
 	for {
 		changed := false
 		text = re.ReplaceAllStringFunc(text, func(match string) string {
 			parts := re.FindStringSubmatch(match)
+			if len(parts) < 5 {
+				return match
+			}
+
 			prefix := parts[1]
 			cmd := strings.ToLower(parts[2])
 			numStr := parts[3]
+			trailingSpaces := parts[4]
 
 			words := strings.Fields(prefix)
 			n, err := strconv.Atoi(numStr)
@@ -44,8 +49,9 @@ func MultipleCase(text string) string {
 				n = len(words)
 			}
 			if n < 0 {
-				return text
+				return match
 			}
+
 			start := len(words) - n
 			for i := start; i < len(words); i++ {
 				switch cmd {
@@ -59,8 +65,9 @@ func MultipleCase(text string) string {
 			}
 
 			changed = true
-			return strings.Join(words, " ")
+			return strings.Join(words, " ") + trailingSpaces
 		})
+
 		if !changed {
 			break
 		}
