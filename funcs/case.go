@@ -4,41 +4,48 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"unicode"
 )
 
 func AllCase(str string) string {
-	str = Case(str)
-	str = MultipleCase(str)
+	str = ProcessCountedCommands(str)
+	str = ProcessSingleCommands(str)
 	return str
 }
 
-func Case(str string) string {
-	re := regexp.MustCompile(`(\S+)\s*\((?i)[ ]*(up|low|cap)\s?\)`)
+func ProcessSingleCommands(str string) string {
+	re := regexp.MustCompile(`(\S+)\s*\((?i)(up|low|cap)\s*\)`)
 
 	for {
 		repl := false
-
 		str = re.ReplaceAllStringFunc(str, func(match string) string {
-			part := re.FindStringSubmatch(match)
-			w := part[1]
-			command := part[2]
+			parts := re.FindStringSubmatch(match)
+			if len(parts) < 3 {
+				return match
+			}
 
-			var result string
-
-			switch command {
+			w := parts[1]
+			cmd := strings.ToLower(parts[2])
+			
+			// Handle quotes
+			startQuote, endQuote, cleanWord := extractQuotes(w)
+			
+			// Process command
+			switch cmd {
 			case "up":
-				result = toUp(w)
+				cleanWord = toUp(cleanWord)
 			case "low":
-				result = toLow(w)
+				cleanWord = toLow(cleanWord)
 			case "cap":
-				result = cap(w)
+				cleanWord = capitalize(cleanWord)
 			default:
 				return match
 			}
 
 			repl = true
-			return result
+			return formatWord(cleanWord, startQuote, endQuote)
 		})
+		
 		if !repl {
 			break
 		}
@@ -46,43 +53,54 @@ func Case(str string) string {
 	return str
 }
 
-func MultipleCase(text string) string {
-	re := regexp.MustCompile(`(?i)(.*?)\(\s*(up|low|cap)\s*,\s*(\d+)\s*\)`)
+func ProcessCountedCommands(text string) string {
+	re := regexp.MustCompile(`(?i)(.*?)\s*\(\s*(up|low|cap)\s*,\s*(\d+)\s*\)`)
 
 	for {
 		changed := false
 		text = re.ReplaceAllStringFunc(text, func(match string) string {
 			parts := re.FindStringSubmatch(match)
+			if len(parts) < 4 {
+				return match
+			}
+
 			prefix := parts[1]
 			cmd := strings.ToLower(parts[2])
 			numStr := parts[3]
 
 			words := strings.Fields(prefix)
 			n, err := strconv.Atoi(numStr)
-
 			if err != nil || n > len(words) {
 				n = len(words)
 			}
+			if n <= 0 {
+				return match
+			}
 
-			start := len(words) - n
-			for i := start; i < len(words); i++ {
+			// Handle quotes and transform words
+			startIndex := len(words) - n
+			if startIndex < 0 {
+				startIndex = 0
+			}
+
+			for i := startIndex; i < len(words); i++ {
+				word := words[i]
+				sq, eq, clean := extractQuotes(word)
 				switch cmd {
 				case "up":
-					words[i] = toUp(words[i])
+					clean = toUp(clean)
 				case "low":
-					words[i] = toLow(words[i])
+					clean = toLow(clean)
 				case "cap":
-					words[i] = cap(words[i])
+					clean = capitalize(clean)
 				}
+				words[i] = formatWord(clean, sq, eq)
 			}
 
 			changed = true
-
-			if prefix[0] == ' ' {
-				words[0] = " " + words[0]
-			}
 			return strings.Join(words, " ")
 		})
+
 		if !changed {
 			break
 		}
@@ -90,32 +108,45 @@ func MultipleCase(text string) string {
 	return text
 }
 
-func cap(str string) string {
-	res := ""
-	if string(str[0]) == "'" {
-		res = "'" + strings.ToUpper(string(str[1])) + strings.ToLower(string(str[2:]))
-		return res
-	} else if string(str[0]) == `"` {
-		res = `"` + strings.ToUpper(string(str[1])) + strings.ToLower(string(str[2:]))
-		return res
-	}	
-	if string(str[0]) == "(" {
-		res = "(" + strings.ToUpper(string(str[1])) + strings.ToLower(string(str[2:]))
-		return res
-	} else if string(str[0]) == ")" {
-		res = `)` + strings.ToUpper(string(str[1])) + strings.ToLower(string(str[2:]))
-		return res
+// Helper functions
+func extractQuotes(w string) (startQuote, endQuote, clean string) {
+	clean = w
+	if len(w) >= 2 {
+		first := rune(w[0])
+		last := rune(w[len(w)-1])
+		
+		if (first == '"' || first == '\'') && first == last {
+			startQuote = string(first)
+			endQuote = string(last)
+			clean = w[1 : len(w)-1]
+		}
 	}
-	res = strings.ToUpper(string(str[0])) + strings.ToLower(string(str[1:]))
-	return res
+	return startQuote, endQuote, clean
+}
+
+func formatWord(word, startQuote, endQuote string) string {
+	if startQuote != "" {
+		return startQuote + word + endQuote
+	}
+	return word
+}
+
+func capitalize(str string) string {
+	if str == "" {
+		return str
+	}
+	rs := []rune(str)
+	rs[0] = unicode.ToUpper(rs[0])
+	for i := 1; i < len(rs); i++ {
+		rs[i] = unicode.ToLower(rs[i])
+	}
+	return string(rs)
 }
 
 func toUp(str string) string {
-	res := strings.ToUpper(str)
-	return res
+	return strings.ToUpper(str)
 }
 
 func toLow(str string) string {
-	res := strings.ToLower(str)
-	return res
+	return strings.ToLower(str)
 }

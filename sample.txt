@@ -1,27 +1,4 @@
-"aaaa" (cap)
-(a) (cap)
-
-"a" (cap, 2)
-(a) (cap, 2)
-
-(AaA) (low)
-"AAA" (low)
-
-(AaA) (low, 2)
-"AAA" (low, 2)
-
-"aaa" (up)
-(aaa) (up)
-
-"aaa" (up, 2)
-(aaa) (up, 2)
-
-' a a a '
-If I make you BREAKFAST IN BED (low, 3) just say thank you instead of: how (cap) did you get in my house (up, 2) ?
-I have to pack 101 (bin) outfits. Packed 1a (hex) just to be sure
-Don not be sad ,because sad backwards is das . And das not goo
-harold wilson (cap, 2) : ' I am a optimist ,but a optimist who carries a raincoat . '
-(cap)(up)
-I was .   .     .  !!!!  ,,,,,
- '     hfdsiusdf   ,  '    she said
-''''
+"up" (up)
+up (up)
+UP UP (low, 2)(up)
+up (cap)

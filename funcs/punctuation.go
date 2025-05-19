@@ -30,13 +30,13 @@ func Quotes(text string) string {
 	reDoubleQuotes := regexp.MustCompile(`"([^"]*?)"`)
 	text = reDoubleQuotes.ReplaceAllStringFunc(text, func(match string) string {
 		inner := strings.TrimSpace(match[1 : len(match)-1])
-		return ` "` + inner + `"`
+		return ` "` + inner + `" `
 	})
 
 	reSingleQuotes := regexp.MustCompile(`'([^']*?)'`)
 	text = reSingleQuotes.ReplaceAllStringFunc(text, func(match string) string {
 		inner := strings.TrimSpace(match[1 : len(match)-1])
-		return ` '` + inner + `'`
+		return ` '` + inner + `' `
 	})
 
 	reSpaceBeforeQuote := regexp.MustCompile(`([ ])("[^"]*")`)

@@ -5,28 +5,33 @@ import (
 )
 
 func ProcessCommands(str string) string {
+	reParentheses := regexp.MustCompile(`\( (bin|hex) \)`)
+
+	str = reParentheses.ReplaceAllString(str, "($1)")
+		
+
 	re := regexp.MustCompile(`(\S+?)((?:[ ]*\((hex|bin)\))+)`)
 
 	for {
 		repl := false
 		str = re.ReplaceAllStringFunc(str, func(match string) string {
-			parts := re.FindStringSubmatch(match)
-			if len(parts) < 3 {
-				return match
-			}
+		parts := re.FindStringSubmatch(match)
+		if len(parts) < 3 {
+			return match
+		}
 
-			w := parts[1]
-			commandSequence := parts[2]
+		w := parts[1]
+		commandSequence := parts[2]
 
-			commandRe := regexp.MustCompile(`\((hex|bin)\)`)
-			commands := commandRe.FindAllStringSubmatch(commandSequence, -1)
+		commandRe := regexp.MustCompile(`\((hex|bin)\)`)
+		commands := commandRe.FindAllStringSubmatch(commandSequence, -1)
 
-			startQuote := ""
-			endQuote := ""
-			if len(w) > 0 {
-				firstChar := string(w[0])
-				if firstChar == "\"" || firstChar == "'" {
-					startQuote = firstChar
+		startQuote := ""
+		endQuote := ""
+		if len(w) > 0 {
+			firstChar := string(w[0])
+			if firstChar == "\"" || firstChar == "'" {
+				startQuote = firstChar
 					w = w[1:]
 				}
 			}
@@ -64,11 +69,11 @@ func ProcessCommands(str string) string {
 				finalResult += endQuote
 			}
 			return finalResult
-		})
+			})
 
 		if !repl {
 			break
 		}
-	}
-	return str
+		}
+		return str
 }

@@ -5,8 +5,7 @@ func RunPipeline(text string) string {
 		prev := text
 		text = AllGrammar(text)
 		text = FixArticleA(text)
-		text = Case(text)
-		text = MultipleCase(text)
+		text = AllCase(text)
 		text = ProcessCommands(text)
 
 		if text == prev {
